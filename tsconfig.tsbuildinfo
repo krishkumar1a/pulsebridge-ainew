@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/vite-env.d.ts","./src/components/actioncommandcenter.tsx","./src/components/headerbar.tsx","./src/components/modals.tsx","./src/components/multimodalintake.tsx","./src/data/scenarios.ts","./src/services/geminiservice.ts","./src/types/triage.ts","./src/utils/sampleimages.ts"],"version":"5.9.3"}
