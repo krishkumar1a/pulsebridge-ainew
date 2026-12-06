@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { memo } from 'react';
 import { Activity, Cpu, KeyRound, Printer, Sparkles } from 'lucide-react';
 import { GeminiModelChoice } from '../services/geminiService';
 
@@ -10,7 +10,8 @@ interface HeaderBarProps {
   onPrint: () => void;
 }
 
-export const HeaderBar: React.FC<HeaderBarProps> = ({
+/** Top navigation bar displaying mode status, architecture modal, print, and API key controls. */
+export const HeaderBar: React.FC<HeaderBarProps> = memo(({
   hasApiKey,
   model,
   onOpenKeyModal,
@@ -74,4 +75,6 @@ export const HeaderBar: React.FC<HeaderBarProps> = ({
       </div>
     </header>
   );
-};
+});
+
+HeaderBar.displayName = 'HeaderBar';

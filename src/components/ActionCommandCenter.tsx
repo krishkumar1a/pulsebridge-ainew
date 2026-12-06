@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { memo, useEffect, useMemo, useState } from 'react';
 import {
   ClipboardCheck,
   Download,
@@ -37,7 +37,7 @@ function formatTimer(sec: number): string {
 }
 
 /** Displays the structured triage plan, radial risk gauge, TTS readout, and action tabs. */
-export const ActionCommandCenter: React.FC<ActionCommandCenterProps> = ({
+export const ActionCommandCenter: React.FC<ActionCommandCenterProps> = memo(({
   plan,
   fallbackNotice,
 }) => {
@@ -49,22 +49,9 @@ export const ActionCommandCenter: React.FC<ActionCommandCenterProps> = ({
   const [qrSvg, setQrSvg] = useState('');
   const [copiedSbar, setCopiedSbar] = useState(false);
 
-  useEffect(() => {
-    setCheckedSteps({});
-    setActiveTimerSeconds(null);
-    setTimerLabel('');
-    if (window.speechSynthesis) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
-
-    if (!plan) {
-      setQrSvg('');
-      return;
-    }
-
-    let cancelled = false;
-    const compactPayload = [
+  const compactSbarPayload = useMemo(() => {
+    if (!plan) return '';
+    return [
       `PULSEBRIDGE SBAR | ${plan.severityLevel.toUpperCase()} (${plan.riskScore}/100)`,
       `S: ${plan.sbarHandoff.situation}`,
       `B: ${plan.sbarHandoff.background}`,
@@ -72,10 +59,29 @@ export const ActionCommandCenter: React.FC<ActionCommandCenterProps> = ({
       `R: ${plan.sbarHandoff.recommendation}`,
       `Vitals: ${plan.sbarHandoff.vitalsSummary}`,
     ].join('\n');
+  }, [plan]);
 
+  useEffect(() => {
+    setCheckedSteps({});
+    setActiveTimerSeconds(null);
+    setTimerLabel('');
+    setQrSvg('');
+    if (window.speechSynthesis) {
+      window.speechSynthesis.cancel();
+      setIsSpeaking(false);
+    }
+  }, [plan]);
+
+  // Lazy-load qrcode and generate SVG only when the SBAR + QR tab is opened
+  useEffect(() => {
+    if (!compactSbarPayload || activeTab !== 'sbar' || qrSvg) {
+      return;
+    }
+
+    let cancelled = false;
     import('qrcode')
       .then((QRCode) =>
-        QRCode.default.toString(compactPayload, {
+        QRCode.default.toString(compactSbarPayload, {
           type: 'svg',
           margin: 1,
           width: 164,
@@ -92,7 +98,7 @@ export const ActionCommandCenter: React.FC<ActionCommandCenterProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [plan]);
+  }, [activeTab, compactSbarPayload, qrSvg]);
 
   useEffect(() => {
     if (activeTimerSeconds === null || activeTimerSeconds <= 0) return;
@@ -423,4 +429,6 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
       )}
     </section>
   );
-};
+});
+
+ActionCommandCenter.displayName = 'ActionCommandCenter';

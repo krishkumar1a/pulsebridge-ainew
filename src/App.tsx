@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { CHAOS_SCENARIOS, buildVerifiedDemoPlan } from './data/scenarios';
 import { analyzeMessyInputs, GeminiModelChoice } from './services/geminiService';
@@ -81,30 +81,30 @@ export function App() {
     return () => window.clearInterval(timer);
   }, [isProcessing]);
 
-  const runAnalysis = async (nextPayload: MessyInputPayload) => {
+  const runAnalysis = useCallback(async (nextPayload: MessyInputPayload) => {
     setIsProcessing(true);
     setFallbackNotice(null);
     const result = await analyzeMessyInputs(nextPayload, apiKey, model);
     setPlan(result.plan);
     setFallbackNotice(result.fallbackReason || null);
     setIsProcessing(false);
-  };
+  }, [apiKey, model]);
 
-  const handleSelectScenario = (scenario: ChaosScenario) => {
+  const handleSelectScenario = useCallback((scenario: ChaosScenario) => {
     setSelectedScenarioId(scenario.id);
     const nextPayload = buildScenarioPayload(scenario);
     setPayload(nextPayload);
     void runAnalysis(nextPayload);
-  };
+  }, [runAnalysis]);
 
-  const handleReset = () => {
+  const handleReset = useCallback(() => {
     setSelectedScenarioId('');
     setPayload(EMPTY_PAYLOAD);
     setPlan(null);
     setFallbackNotice(null);
-  };
+  }, []);
 
-  const handleSaveSettings = (nextKey: string, nextModel: GeminiModelChoice) => {
+  const handleSaveSettings = useCallback((nextKey: string, nextModel: GeminiModelChoice) => {
     setApiKey(nextKey);
     setModel(nextModel);
     if (nextKey) {
@@ -113,7 +113,11 @@ export function App() {
       localStorage.removeItem(STORAGE_KEY);
     }
     localStorage.setItem(STORAGE_MODEL, nextModel);
-  };
+  }, []);
+
+  const handleOpenKeyModal = useCallback(() => setKeyModalOpen(true), []);
+  const handleOpenArchModal = useCallback(() => setArchModalOpen(true), []);
+  const handlePrint = useCallback(() => window.print(), []);
 
   return (
     <div className="bg-grid-pattern" style={{ minHeight: '100vh' }}>
@@ -124,9 +128,9 @@ export function App() {
         <HeaderBar
           hasApiKey={Boolean(apiKey.trim())}
           model={model}
-          onOpenKeyModal={() => setKeyModalOpen(true)}
-          onOpenArchModal={() => setArchModalOpen(true)}
-          onPrint={() => window.print()}
+          onOpenKeyModal={handleOpenKeyModal}
+          onOpenArchModal={handleOpenArchModal}
+          onPrint={handlePrint}
         />
 
         <section className="no-print" aria-label="One-Click Demo Scenarios">
