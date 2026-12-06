@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { AlertCircle } from 'lucide-react';
 import { CHAOS_SCENARIOS, buildVerifiedDemoPlan } from './data/scenarios';
 import { analyzeMessyInputs, GeminiModelChoice } from './services/geminiService';
@@ -7,7 +7,13 @@ import { createSampleImageAttachment } from './utils/sampleImages';
 import { HeaderBar } from './components/HeaderBar';
 import { MultimodalIntake } from './components/MultimodalIntake';
 import { ActionCommandCenter } from './components/ActionCommandCenter';
-import { ApiKeyModal, ArchitectureModal } from './components/Modals';
+
+const ApiKeyModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ApiKeyModal }))
+);
+const ArchitectureModal = lazy(() =>
+  import('./components/Modals').then((m) => ({ default: m.ArchitectureModal }))
+);
 
 const STORAGE_KEY = 'pulsebridge_gemini_key';
 const STORAGE_MODEL = 'pulsebridge_gemini_model';
@@ -35,6 +41,7 @@ function buildScenarioPayload(scenario: ChaosScenario): MessyInputPayload {
   };
 }
 
+/** Main PulseBridge AI workspace coordinating multimodal intake and verified triage output. */
 export function App() {
   const [apiKey, setApiKey] = useState<string>(() => {
     const stored = localStorage.getItem(STORAGE_KEY) || '';
@@ -55,10 +62,7 @@ export function App() {
     buildScenarioPayload(CHAOS_SCENARIOS[0])
   );
   const [plan, setPlan] = useState<TriageActionPlan | null>(() =>
-    buildVerifiedDemoPlan(
-      { ...CHAOS_SCENARIOS[0].payload, images: [] },
-      420
-    )
+    buildVerifiedDemoPlan({ ...CHAOS_SCENARIOS[0].payload, images: [] }, 420)
   );
   const [isProcessing, setIsProcessing] = useState(false);
   const [stageIndex, setStageIndex] = useState(0);
@@ -125,7 +129,6 @@ export function App() {
           onPrint={() => window.print()}
         />
 
-        {/* One-Click Real-World Chaos Scenarios */}
         <section className="no-print" aria-label="One-Click Demo Scenarios">
           <div className="section-label" style={{ marginBottom: 9 }}>
             <span>One-Click Real-World Chaos Scenarios (Instant Multimodal Demo)</span>
@@ -153,7 +156,6 @@ export function App() {
           </div>
         </section>
 
-        {/* Main Split Studio */}
         <main id="main-content" tabIndex={-1} className="workspace-grid">
           <MultimodalIntake
             payload={payload}
@@ -172,7 +174,7 @@ export function App() {
 
         <footer className="disclaimer-footer no-print">
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <AlertCircle size={15} color="var(--amber)" />
+            <AlertCircle size={15} color="var(--amber)" aria-hidden="true" />
             <span>
               <strong>Safety Notice:</strong> PulseBridge AI structures chaotic inputs for triage &amp; caregiver clarity. It is not a substitute for licensed medical diagnosis — always call local emergency services (<strong>112 / 108 / 911</strong>) in life-threatening emergencies.
             </span>
@@ -183,18 +185,23 @@ export function App() {
         </footer>
       </div>
 
-      <ApiKeyModal
-        isOpen={keyModalOpen}
-        apiKey={apiKey}
-        model={model}
-        onSave={handleSaveSettings}
-        onClose={() => setKeyModalOpen(false)}
-      />
-
-      <ArchitectureModal
-        isOpen={archModalOpen}
-        onClose={() => setArchModalOpen(false)}
-      />
+      <Suspense fallback={null}>
+        {keyModalOpen && (
+          <ApiKeyModal
+            isOpen={keyModalOpen}
+            apiKey={apiKey}
+            model={model}
+            onSave={handleSaveSettings}
+            onClose={() => setKeyModalOpen(false)}
+          />
+        )}
+        {archModalOpen && (
+          <ArchitectureModal
+            isOpen={archModalOpen}
+            onClose={() => setArchModalOpen(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }

@@ -106,7 +106,7 @@ describe('PulseBridge AI Accessibility & Interactive Workflow', () => {
     render(<App />);
 
     fireEvent.click(screen.getByRole('button', { name: /Connect Gemini Key/i }));
-    const keyDialog = screen.getByRole('dialog', { name: /Gemini API Settings/i });
+    const keyDialog = await screen.findByRole('dialog', { name: /Gemini API Settings/i });
     expect(keyDialog).toBeInTheDocument();
 
     const keyInput = screen.getByLabelText(/Gemini API Key/i);
@@ -122,7 +122,7 @@ describe('PulseBridge AI Accessibility & Interactive Workflow', () => {
     expect(localStorage.getItem('pulsebridge_gemini_key')).toBe('AIzaTestKey123');
 
     fireEvent.click(screen.getByRole('button', { name: /Architecture/i }));
-    const archDialog = screen.getByRole('dialog', { name: /System Architecture/i });
+    const archDialog = await screen.findByRole('dialog', { name: /System Architecture/i });
     expect(archDialog).toBeInTheDocument();
     fireEvent.keyDown(archDialog, { key: 'Escape' });
     expect(screen.queryByRole('dialog', { name: /System Architecture/i })).not.toBeInTheDocument();
