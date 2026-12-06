@@ -72,7 +72,7 @@ describe('geminiService', () => {
     const result = await analyzeMessyInputs(
       { ...CHAOS_SCENARIOS[0].payload, images: [] },
       'AIzaFakeTestKey',
-      'gemini-2.5-flash'
+      'gemini-3.5-flash-lite'
     );
 
     expect(result.plan.modeUsed).toBe('gemini-live');
@@ -80,7 +80,59 @@ describe('geminiService', () => {
     expect(result.plan.riskScore).toBe(79);
   });
 
-  it('falls back gracefully to verified-demo on API failure', async () => {
+  it('cascades to backup model when primary model returns 503', async () => {
+    const mockJson = {
+      title: 'Backup Model Success',
+      severityLevel: 'moderate',
+      riskScore: 55,
+      confidenceScore: 88,
+      summaryHeadline: 'BACKUP CASCADE VERIFIED',
+      patientPlainLanguage: 'Monitor symptoms closely.',
+      patientVoiceScript: 'Monitor symptoms closely.',
+      immediateSteps: [],
+      redFlags: [],
+      medications: [],
+      labOrVitalAlerts: [],
+      tacticalResources: [],
+      sbarHandoff: {
+        situation: 'S',
+        background: 'B',
+        assessment: 'A',
+        recommendation: 'R',
+        vitalsSummary: 'V',
+        allergiesOrRisks: 'None',
+      },
+      verificationTrail: [],
+    };
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 503,
+        text: async () => 'High demand',
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({
+          candidates: [{ content: { parts: [{ text: JSON.stringify(mockJson) }] } }],
+        }),
+      });
+
+    vi.stubGlobal('fetch', fetchMock);
+
+    const result = await analyzeMessyInputs(
+      { ...CHAOS_SCENARIOS[0].payload, images: [] },
+      'AIzaFakeTestKey',
+      'gemini-3.5-flash-lite'
+    );
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(result.plan.modeUsed).toBe('gemini-live');
+    expect(result.plan.modelName).toBe('gemini-3.8-flash');
+  });
+
+  it('falls back gracefully to verified-demo on persistent API failure', async () => {
     vi.stubGlobal(
       'fetch',
       vi.fn().mockResolvedValue({
@@ -100,15 +152,17 @@ describe('geminiService', () => {
   });
 
   it('reports connection status accurately in testGeminiConnection', async () => {
-    vi.stubGlobal(
-      'fetch',
-      vi.fn().mockResolvedValue({
-        ok: true,
-      })
-    );
-
-    const res = await testGeminiConnection('AIzaTest', 'gemini-2.5-flash');
+    vi.stubGlobal('fetch', vi.fn().mockResolvedValue({ ok: true }));
+    const res = await testGeminiConnection('AIzaTest', 'gemini-3.5-flash-lite');
     expect(res.ok).toBe(true);
     expect(res.message).toContain('Connected cleanly');
+
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue({ ok: false, status: 401, text: async () => 'Invalid key' })
+    );
+    const bad = await testGeminiConnection('BadKey', 'gemini-3.5-flash-lite');
+    expect(bad.ok).toBe(false);
+    expect(bad.message).toContain('HTTP 401');
   });
 });

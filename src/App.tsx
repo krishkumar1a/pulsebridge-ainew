@@ -44,7 +44,10 @@ export function App() {
 
   const [model, setModel] = useState<GeminiModelChoice>(() => {
     const saved = localStorage.getItem(STORAGE_MODEL);
-    return saved === 'gemini-2.5-pro' ? 'gemini-2.5-pro' : 'gemini-2.5-flash';
+    if (saved === 'gemini-3.8-flash' || saved === 'gemini-3.1-flash-lite') {
+      return saved;
+    }
+    return 'gemini-3.5-flash-lite';
   });
 
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(CHAOS_SCENARIOS[0].id);

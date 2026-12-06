@@ -378,7 +378,11 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
           setIsDragging(false);
           void handleFiles(e.dataTransfer.files);
         }}
-        onClick={() => fileInputRef.current?.click()}
+        onClick={(e) => {
+          if (!(e.target as HTMLElement).closest('.attachments-grid')) {
+            fileInputRef.current?.click();
+          }
+        }}
         role="button"
         tabIndex={0}
         aria-label="Upload prescription, lab report, or hazard photo"
@@ -405,10 +409,7 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
         </div>
 
         {payload.images.length > 0 && (
-          <div
-            className="attachments-grid"
-            onClick={(e) => e.stopPropagation()}
-          >
+          <div className="attachments-grid">
             {payload.images.map((img) => (
               <div key={img.id} className="attachment-card">
                 <img src={img.previewUrl} alt={img.name} />

@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   CheckCircle2,
   Cpu,
@@ -31,6 +31,15 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
   const [testing, setTesting] = useState(false);
   const [testResult, setTestResult] = useState<{ ok: boolean; message: string } | null>(null);
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const handleTest = async () => {
@@ -51,9 +60,6 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
       role="dialog"
       aria-modal="true"
       aria-label="Gemini API Settings"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
     >
       <div className="modal-card">
         <div className="panel-header" style={{ marginBottom: 12 }}>
@@ -104,8 +110,9 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             value={draftModel}
             onChange={(e) => setDraftModel(e.target.value as GeminiModelChoice)}
           >
-            <option value="gemini-2.5-flash">gemini-2.5-flash (Ultra-fast Multimodal Triage — Recommended)</option>
-            <option value="gemini-2.5-pro">gemini-2.5-pro (Deep Clinical Reasoning)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (Fast Multimodal Triage — Recommended)</option>
+            <option value="gemini-3.8-flash">gemini-3.8-flash (Deep Multimodal Reasoning)</option>
+            <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Ultra-Low Latency)</option>
           </select>
         </div>
 
@@ -175,6 +182,15 @@ interface ArchitectureModalProps {
 }
 
 export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({ isOpen, onClose }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', handleKey);
+    return () => window.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const stages = [
@@ -202,9 +218,6 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({ isOpen, on
       role="dialog"
       aria-modal="true"
       aria-label="System Architecture"
-      onKeyDown={(e) => {
-        if (e.key === 'Escape') onClose();
-      }}
     >
       <div className="modal-card">
         <div className="panel-header" style={{ marginBottom: 12 }}>
