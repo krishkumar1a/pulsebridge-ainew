@@ -46,7 +46,15 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
   };
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="Gemini API Settings">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Gemini API Settings"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
+    >
       <div className="modal-card">
         <div className="panel-header" style={{ marginBottom: 12 }}>
           <h2 className="panel-title">
@@ -70,7 +78,7 @@ export const ApiKeyModal: React.FC<ApiKeyModalProps> = ({
             <a
               href="https://aistudio.google.com/apikey"
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               style={{ color: 'var(--cyan)', textDecoration: 'none', display: 'inline-flex', alignItems: 'center', gap: 4 }}
             >
               Get Free Key <ExternalLink size={12} />
@@ -189,7 +197,15 @@ export const ArchitectureModal: React.FC<ArchitectureModalProps> = ({ isOpen, on
   ];
 
   return (
-    <div className="modal-backdrop" role="dialog" aria-modal="true" aria-label="System Architecture">
+    <div
+      className="modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label="System Architecture"
+      onKeyDown={(e) => {
+        if (e.key === 'Escape') onClose();
+      }}
+    >
       <div className="modal-card">
         <div className="panel-header" style={{ marginBottom: 12 }}>
           <h2 className="panel-title">

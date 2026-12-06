@@ -110,6 +110,9 @@ export function App() {
 
   return (
     <div className="bg-grid-pattern" style={{ minHeight: '100vh' }}>
+      <a href="#main-content" className="skip-link">
+        Skip to main workspace
+      </a>
       <div className="app-shell">
         <HeaderBar
           hasApiKey={Boolean(apiKey.trim())}
@@ -132,6 +135,7 @@ export function App() {
                 <button
                   key={sc.id}
                   type="button"
+                  aria-pressed={active}
                   className={`scenario-card ${active ? 'active' : ''}`}
                   onClick={() => handleSelectScenario(sc)}
                 >
@@ -147,7 +151,7 @@ export function App() {
         </section>
 
         {/* Main Split Studio */}
-        <main className="workspace-grid">
+        <main id="main-content" tabIndex={-1} className="workspace-grid">
           <MultimodalIntake
             payload={payload}
             isProcessing={isProcessing}

@@ -338,9 +338,20 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
           </div>
         </div>
 
-        <canvas ref={canvasRef} width={520} height={42} className="waveform-canvas" />
+        <canvas
+          ref={canvasRef}
+          width={520}
+          height={42}
+          className="waveform-canvas"
+          role="img"
+          aria-label="Live voice waveform visualizer"
+        />
 
+        <label htmlFor="voice-transcript-input" className="sr-only">
+          Voice transcript or spoken emergency notes
+        </label>
         <textarea
+          id="voice-transcript-input"
           className="textarea-clean"
           style={{ minHeight: 68 }}
           placeholder="Spoken voice transcript appears here (or type messy Hinglish / panicked voice notes)..."
@@ -370,8 +381,12 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
         onClick={() => fileInputRef.current?.click()}
         role="button"
         tabIndex={0}
+        aria-label="Upload prescription, lab report, or hazard photo"
         onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') fileInputRef.current?.click();
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            fileInputRef.current?.click();
+          }
         }}
       >
         <input
@@ -437,7 +452,11 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
             </button>
           )}
         </div>
+        <label htmlFor="raw-notes-input" className="sr-only">
+          Unstructured notes, vitals, weather, or medical history
+        </label>
         <textarea
+          id="raw-notes-input"
           className="textarea-clean"
           placeholder="Paste chaotic WhatsApp messages, vitals, medication names, traffic/weather alerts..."
           value={payload.rawText}
@@ -471,13 +490,14 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
       <div className="section-label">
         <span>Real-World Environmental & Patient Modifiers</span>
       </div>
-      <div className="tags-wrap">
+      <div className="tags-wrap" role="group" aria-label="Environmental and patient context modifiers">
         {CONTEXT_OPTIONS.map((opt) => {
           const active = payload.contextTags.includes(opt.id);
           return (
             <button
               key={opt.id}
               type="button"
+              aria-pressed={active}
               className={`tag-chip ${active ? 'selected' : ''}`}
               onClick={() => toggleTag(opt.id)}
             >
@@ -500,7 +520,7 @@ export const MultimodalIntake: React.FC<MultimodalIntakeProps> = ({
       </button>
 
       {isProcessing && (
-        <div className="pipeline-banner" role="status">
+        <div className="pipeline-banner" role="status" aria-live="polite">
           <span className="pulse-dot" />
           <span>{pipelineStage}</span>
         </div>

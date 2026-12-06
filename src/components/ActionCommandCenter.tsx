@@ -223,8 +223,15 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
       )}
 
       {/* Severity Radial Hero */}
-      <div className={`severity-hero ${plan.severityLevel}`}>
-        <svg width="96" height="96" viewBox="0 0 96 96" style={{ flexShrink: 0 }}>
+      <div className={`severity-hero ${plan.severityLevel}`} aria-live="polite">
+        <svg
+          width="96"
+          height="96"
+          viewBox="0 0 96 96"
+          role="img"
+          aria-label={`Risk score ${plan.riskScore} out of 100, ${plan.severityLevel} priority`}
+          style={{ flexShrink: 0 }}
+        >
           <circle
             cx="48"
             cy="48"
@@ -354,52 +361,60 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
       )}
 
       {/* Navigation Tabs */}
-      <div className="tabs-bar no-print" role="tablist">
+      <div className="tabs-bar no-print" role="tablist" aria-label="Action Plan Sections">
         <button
+          id="tab-actions"
           type="button"
           role="tab"
           aria-selected={activeTab === 'actions'}
+          aria-controls="panel-actions"
           className={`tab-btn ${activeTab === 'actions' ? 'active' : ''}`}
           onClick={() => setActiveTab('actions')}
         >
-          <ClipboardCheck size={14} />
+          <ClipboardCheck size={14} aria-hidden="true" />
           Actions & Vitals ({plan.immediateSteps.length})
         </button>
         <button
+          id="tab-meds"
           type="button"
           role="tab"
           aria-selected={activeTab === 'meds'}
+          aria-controls="panel-meds"
           className={`tab-btn ${activeTab === 'meds' ? 'active' : ''}`}
           onClick={() => setActiveTab('meds')}
         >
-          <Pill size={14} />
+          <Pill size={14} aria-hidden="true" />
           Meds & Routes ({plan.medications.length})
         </button>
         <button
+          id="tab-audit"
           type="button"
           role="tab"
           aria-selected={activeTab === 'audit'}
+          aria-controls="panel-audit"
           className={`tab-btn ${activeTab === 'audit' ? 'active' : ''}`}
           onClick={() => setActiveTab('audit')}
         >
-          <ShieldCheck size={14} />
+          <ShieldCheck size={14} aria-hidden="true" />
           Evidence Audit ({plan.verificationTrail.length})
         </button>
         <button
+          id="tab-sbar"
           type="button"
           role="tab"
           aria-selected={activeTab === 'sbar'}
+          aria-controls="panel-sbar"
           className={`tab-btn ${activeTab === 'sbar' ? 'active' : ''}`}
           onClick={() => setActiveTab('sbar')}
         >
-          <FileText size={14} />
+          <FileText size={14} aria-hidden="true" />
           SBAR + QR Card
         </button>
       </div>
 
       {/* TAB 1: ACTIONS, RED FLAGS & LAB GAUGES */}
       {activeTab === 'actions' && (
-        <div>
+        <div id="panel-actions" role="tabpanel" aria-labelledby="tab-actions">
           <div className="section-label">
             <span>Prioritized Life-Saving Checklist</span>
           </div>
@@ -542,7 +557,7 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
 
       {/* TAB 2: MEDICATION MATRIX & TACTICAL ROUTES */}
       {activeTab === 'meds' && (
-        <div>
+        <div id="panel-meds" role="tabpanel" aria-labelledby="tab-meds">
           <div className="section-label">
             <span>Medication Schedule & Drug-Interaction Guardrails</span>
           </div>
@@ -640,7 +655,7 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
 
       {/* TAB 3: EVIDENCE GROUNDING AUDIT TRAIL */}
       {activeTab === 'audit' && (
-        <div>
+        <div id="panel-audit" role="tabpanel" aria-labelledby="tab-audit">
           <div className="section-label">
             <span>Anti-Hallucination Source Attribution Trail</span>
           </div>
@@ -696,7 +711,7 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
 
       {/* TAB 4: SBAR CLINICAL HANDOFF + SCANNABLE QR CARD */}
       {activeTab === 'sbar' && (
-        <div>
+        <div id="panel-sbar" role="tabpanel" aria-labelledby="tab-sbar">
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 12, flexWrap: 'wrap', gap: 8 }}>
             <div className="section-label" style={{ marginBottom: 0 }}>
               <span>Paramedic / ER Doctor SBAR Handoff Card</span>
@@ -737,7 +752,11 @@ Risks: ${plan.sbarHandoff.allergiesOrRisks}`;
 
             <div className="qr-box">
               {qrSvg ? (
-                <div dangerouslySetInnerHTML={{ __html: qrSvg }} />
+                <div
+                  role="img"
+                  aria-label="Scannable SBAR Emergency QR Code"
+                  dangerouslySetInnerHTML={{ __html: qrSvg }}
+                />
               ) : (
                 <div style={{ width: 164, height: 164, display: 'grid', placeItems: 'center', fontSize: '0.75rem' }}>
                   Generating QR...
